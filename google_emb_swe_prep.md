@@ -1,167 +1,125 @@
-# Google Embedded SWE Interview Prep (C Track)
+# Google Embedded SWE Interview Master Plan (C Track)
 
-**Target Date:** January 7  
-**Language:** C (`stdint.h`, `stdbool.h`, `stddef.h`)  
-**Profile:** Senior Embedded Engineer (8 YoE)  
-
----
-
-## Foundation: Time & Space Complexity (Big-O for Embedded C)
-*Interviewers always ask for this during the Design and Test steps. In embedded C, always break Space Complexity into **Stack**, **Heap**, and **Static/Caller Buffer** usage.*
-
-- [ ] **How to Estimate Time Complexity (Speed)**
-  - **$O(1)$ Constant:** Direct array index, bitmasking, ring buffer push/pop (runtime does not grow with input size $N$).
-  - **$O(\log N)$ Logarithmic:** Input is cut in half each step (Binary Search, Heap push/pop).
-  - **$O(N)$ Linear:** Single loop over an array, string, or linked list; BFS/DFS visiting each grid cell once ($N = \text{rows} \times \text{cols}$).
-  - **$O(N \log N)$ Linearithmic:** Efficient sorting (`qsort`, merge sort).
-  - **$O(N^2)$ Quadratic:** Nested loops comparing every pair of items (often too slow—look for a sorting, sliding window, or hash-map optimization).
-- [ ] **How to Estimate Space Complexity (Memory)**
-  - **Auxiliary Space:** Extra RAM your function allocates beyond the input buffer.
-  - **Call Stack vs. Heap:** Recursive functions use $O(\text{depth})$ **stack** frames (dangerous on small MCU stacks). An iterative BFS queue uses $O(W \times H)$ **heap/static** RAM in the worst case.
-  - **In-Place ($O(1)$ space):** Modifying the input array/bits directly instead of allocating a separate `visited` array.
-- [ ] **AI Practice Prompts:**
-  - *"Explain the Time and Stack/Heap Space complexity of recursive DFS vs. iterative BFS on a $W \times H$ grid."*
-  - *"Give me 5 short C code snippets with loops, bit shifts, and binary search, and quiz me on their Big-O time and space complexity."*
+**Interview Date:** January 7 (14 Days)  
+**Language:** C (`stdint.h`, `stdbool.h`, `stddef.h`, `limits.h`)  
+**Profile:** Senior Embedded Software Engineer (8 YoE)  
 
 ---
 
-## Priority 1: Highest Probability (Core C + Embedded)
-*Master these first—they combine standard Google algorithms with low-level C constraints.*
+# Part 1: High-Probability Core Topics
 
-### 1. Bit Manipulation & Byte-Packed Data
-- [ ] Set, clear, toggle, and read single bits (`1U << n` — always use unsigned types)
+## 0. Time & Space Complexity (Big-O for Embedded C)
+*Always state Time and Space complexity during **Design** and **Test**. In embedded C, always break Space Complexity into **Call Stack**, **Heap**, and **Static/Caller Buffer** RAM.*
+
+- [ ] **Time Complexity (Speed)**
+  - **$O(1)$:** Direct array index, bitmasking, ring buffer push/pop.
+  - **$O(\log N)$:** Binary search (input halved each step).
+  - **$O(N)$:** Single pass over an array/string/list; BFS/DFS visiting each grid cell or node once.
+  - **$O(N \log N)$:** Sorting (`qsort`, merge sort).
+  - **$O(N^2)$:** Nested loops comparing every pair (optimize using sliding window or lookup arrays).
+- [ ] **Space Complexity (Memory)**
+  - **Call Stack vs. Heap:** Recursive DFS uses $O(\text{depth})$ **stack** frames (risks stack overflow on small MCU stacks). Iterative BFS uses $O(W \times H)$ **heap/static** RAM in the worst case.
+  - **In-Place ($O(1)$ auxiliary space):** Modifying input bits/arrays directly instead of allocating a separate `visited` array.
+- [ ] **AI Prompt:** *"Give me 5 short C code snippets with loops, bit shifts, and binary search, and quiz me on their Big-O time and stack/heap space complexity."*
+
+---
+
+## 1. Bit Manipulation & Byte-Packed Data *(Top #1 Priority)*
+- [ ] Set, clear, toggle, and read single bits (`1U << n` — always shift unsigned types to avoid UB)
 - [ ] Extract and insert multi-bit fields across byte boundaries
 - [ ] Handle bit ordering (MSB-first vs. LSB-first) and endianness conversion
-- [ ] Count set bits (`n &= (n - 1)`), find highest/lowest set bit, and check powers of two
+- [ ] Count set bits (`n &= (n - 1)`) and check powers of two
 - [ ] Implement bit-level grid indexing (`byte_idx = pos / 8`, `bit_offset = pos % 8`)
-- **LeetCode Practice:**
-  - [ ] **190. Reverse Bits** *(Easy)* — Bit shifting, masking, and MSB-to-LSB mapping
-  - [ ] **191. Number of 1 Bits** *(Easy)* — Brian Kernighan’s bit-clearing trick (`n &= (n - 1)`)
-  - [ ] **338. Counting Bits** *(Easy)* — Bit manipulation + $O(N)$ DP
-  - [ ] **393. UTF-8 Validation** *(Medium — Top Embedded Pick)* — Parsing variable-length byte packets via leading bitmasks
-  - [ ] **89. Gray Code** *(Medium)* — Hardware rotary-encoder bit pattern (`i ^ (i >> 1)`)
-  - [ ] **136. Single Number** / **137. Single Number II** *(Easy / Medium)* — XOR and 32-bit bit-position counting
-- **AI Practice Prompts:**
-  - *"Give me a C coding interview problem: implement Flood Fill on a 1-bit-per-pixel packed binary image where width is not a multiple of 8 (right-edge padding) and MSB is on the left."*
-  - *"Give me a C problem to write `write_bits(uint8_t *buf, size_t bit_offset, uint8_t num_bits, uint32_t value)` that packs arbitrary bit-width fields across byte boundaries."*
 
-### 2. 2D Grids & Graph Traversals (BFS / DFS)
-- [ ] Pass flat 2D arrays cleanly (`uint8_t *grid, size_t rows, size_t cols`)
-- [ ] Implement **iterative BFS** with a queue (flood fill, shortest path, island count)
-- [ ] Implement **iterative DFS** with an explicit stack (avoid recursion to prevent stack overflow)
-- [ ] Track visited states in-place when possible to save RAM
-- **LeetCode Practice:**
-  - [ ] **733. Flood Fill** *(Easy — Exact match to video)* — Solve iteratively with a queue, then try with a 1-bit packed grid
-  - [ ] **200. Number of Islands** *(Medium — Top Google Pick)* — Iterative BFS/DFS with in-place state marking
-  - [ ] **1091. Shortest Path in Binary Matrix** *(Medium)* — Unweighted grid BFS with a custom C queue struct
-  - [ ] **994. Rotting Oranges** *(Medium)* — Multi-source BFS (signal propagation)
-  - [ ] **130. Surrounded Regions** *(Medium)* — Boundary-triggered traversal with in-place marking
-- **AI Practice Prompts:**
-  - *"Give me a C problem to find the shortest path in a 2D binary obstacle grid using iterative BFS and a static queue (no `malloc`)."*
-  - *"Give me a C problem to count connected components (islands) in a 2D sensor grid without using recursion."*
+## 2. 2D Grids, Binary Trees & Graph Traversals (BFS / DFS)
+- [ ] Pass flat 2D arrays cleanly (`uint8_t *grid, size_t rows, size_t cols` via `grid[r * cols + c]`)
+- [ ] Implement **iterative BFS** with a queue (flood fill, shortest path, tree level-order traversal)
+- [ ] Implement **iterative DFS** with an explicit stack (avoid deep recursion to prevent stack overflow)
+- [ ] Represent graphs in C (Adjacency Matrix `uint8_t adj[V][V]` vs. Adjacency List) and run Topological Sort (Kahn's BFS)
 
-### 3. Circular Buffers (Ring Buffers) & Static Queues
+## 3. Circular Buffers (Ring Buffers) & Static Queues
 - [ ] Build a fixed-size FIFO queue with `head`, `tail`, and `count` (or power-of-2 bitmasking)
-- [ ] Handle wrap-around, full, and empty states, plus overwrite-oldest mode
-- **LeetCode Practice:**
-  - [ ] **622. Design Circular Queue** *(Medium — Must-Do)* — Core embedded ring buffer implementation
-  - [ ] **641. Design Circular Deque** *(Medium)* — Double-ended head/tail wrap-around index math
-  - [ ] **346. Moving Average from Data Stream** *(Easy)* — Sensor-filtering ring buffer with $O(1)$ running sum
-- **AI Practice Prompt:**
-  - *"Give me a C problem to implement a circular byte buffer supporting `push`, `pop`, `peek`, and `free_space` using a caller-provided static array."*
+- [ ] Handle wrap-around, full, empty, and overwrite-oldest states without off-by-one bugs
 
-### 4. Pointers, Raw Memory & Protocol Parsing
+## 4. Pointers, Raw Memory, Strings & Byte-Stream Parsing
 - [ ] Modify linked lists in-place using double pointers (`Node **head`)
-- [ ] Write `memcpy`, `memmove` (handling overlapping buffers), and `memset` from scratch
-- [ ] Parse byte streams and TLV (Type-Length-Value) packets with strict bounds checking
-- **LeetCode Practice:**
-  - [ ] **206. Reverse Linked List** *(Easy)* — Clean iterative pointer manipulation
-  - [ ] **19. Remove Nth Node From End of List** *(Medium)* — Double pointers (`struct ListNode**`) and offset pointers
-  - [ ] **8. String to Integer (atoi)** *(Medium)* — Whitespace/sign parsing + 32-bit integer overflow checks
-  - [ ] **443. String Compression** *(Medium)* — In-place read/write pointer encoding with $O(1)$ extra space
-- **AI Practice Prompts:**
-  - *"Give me a C problem to implement `my_memmove` from scratch and handle overlapping source and destination pointers safely."*
-  - *"Give me a C problem to parse a stream of TLV (Type-Length-Value) packets from a `uint8_t` buffer while defending against malformed/truncated lengths."*
+- [ ] Write `memcpy`, `memmove` (handling overlapping buffers safely), and `memset` from scratch
+- [ ] Manipulate C strings in-place (null-terminator safety, avoiding non-reentrant `strtok`)
+- [ ] Parse raw byte streams and TLV (Type-Length-Value) packets with strict bounds and integer overflow checks
 
-### 5. Sliding Window & Two Pointers (Zero-Allocation Stream Processing)
-- [ ] Process sensor streams or arrays in $O(N)$ time and $O(1)$ extra space
-- [ ] Compute moving averages, debounce noisy signals, or find subarrays meeting a threshold
-- **LeetCode Practice:**
-  - [ ] **26. Remove Duplicates from Sorted Array** *(Easy)* — In-place read/write pointer filtering
-  - [ ] **209. Minimum Size Subarray Sum** *(Medium)* — Continuous stream sliding window in $O(N)$ time / $O(1)$ space
-  - [ ] **485. Max Consecutive Ones** / **1004. Max Consecutive Ones III** *(Easy / Medium)* — Signal uptime and fault tolerance windows
-- **AI Practice Prompt:**
-  - *"Give me a C problem to compute a sliding-window moving average over a stream of `int16_t` sensor samples in $O(1)$ time per sample without floating-point math."*
+## 5. Sliding Window, Binary Search & Embedded Concurrency (8 YoE Depth)
+- [ ] **Sliding Window / Two Pointers:** Process sensor streams in $O(N)$ time and $O(1)$ extra space
+- [ ] **Binary Search:** Overflow-safe midpoint (`left + (right - left) / 2`), first/last occurrence bounds, and integer math without FPU
+- [ ] **Deterministic Memory & Concurrency:**
+  - Implement a fixed-size block memory pool (intrusive free list, $O(1)$ alloc/free, zero fragmentation)
+  - Implement a lock-free Single-Producer / Single-Consumer (SPSC) ring buffer (ISR writer + main loop reader)
+  - Explain `volatile` (prevents compiler caching) vs. atomics/memory barriers (prevents race conditions)
 
 ---
 
-## Priority 2: Senior Embedded Systems & Core Algorithms
-*Expected at 8 YoE—proactively discuss these trade-offs during Clarify and Test phases.*
+# Part 2: Most Common Real-World Embedded Interview Problems
+*Practice these applied C problems—they directly reflect Google's embedded interview style.*
 
-### 6. Deterministic Memory Management
-- [ ] Implement a fixed-size block memory pool (intrusive free list, $O(1)$ alloc/free, zero fragmentation)
-- [ ] Analyze stack vs. heap vs. `.bss`/`.data` placement and worst-case memory footprint
-- [ ] Account for struct padding, alignment faults, and integer overflow (`size_t`, `uint32_t`)
-- **AI Practice Prompts:**
-  - *"Give me a C problem to implement a fixed-size block memory allocator (`pool_init`, `pool_alloc`, `pool_free`) backed by a static `uint8_t` buffer."*
-  - *"Give me a C problem to implement an aligned `aligned_malloc` and `aligned_free` wrapper on top of standard `malloc`."*
+### 1. Flood Fill on a 1-Bit Packed Binary Image *(Confirmed from Google Prep Video)*
+- **Problem:** Given a 1-bit-per-pixel image in a `uint8_t` array (8 pixels/byte, MSB on the left, arbitrary width with unused padding bits on the right edge), implement `flood_fill(x, y, new_color)` using iterative BFS.
+- **AI Prompt:** *"Act as a Google interviewer and give me the packed binary image flood fill problem in C. Wait for my clarifying questions and code before showing the solution."*
 
-### 7. Concurrency, ISRs & Synchronization
-- [ ] Implement a lock-free Single-Producer / Single-Consumer (SPSC) ring buffer
-- [ ] Explain `volatile` (prevents compiler caching) vs. atomics/memory barriers (prevents race conditions)
-- [ ] Compare mutexes, semaphores, spinlocks, and critical sections (deadlocks & priority inversion)
-- **LeetCode Practice:**
-  - [ ] **1114. Print in Order** *(Easy)* — Mutexes, condition variables, or semaphores in C (`pthread.h` / `semaphore.h`)
-  - [ ] **1188. Design Bounded Blocking Queue** *(Medium)* — Thread-safe producer-consumer circular buffer
-- **AI Practice Prompt:**
-  - *"Give me a C problem to design a lock-free SPSC ring buffer shared between a UART ISR (writer) and main loop (reader), and explain where memory barriers or `volatile` are needed."*
+### 2. Peripheral Block-Read Wrapper (`read_bytes` over 512-byte `hw_read`) *(Reported Google Question)*
+- **Problem:** Given `size_t hw_read(uint8_t *buf)` that always reads up to 512 bytes, write a stateful wrapper `size_t read_bytes(reader_t *state, uint8_t *out, size_t count)` that returns arbitrary `count` bytes across calls without losing leftover bytes or using `malloc`.
+- **AI Prompt:** *"Give me a C coding interview problem to implement a `read_bytes` wrapper over a 512-byte hardware block `read` API using a state struct and zero `malloc`."*
 
-### 8. Binary Search, Sorting & Fixed-Point Math
-- [ ] Standard binary search + lower/upper bound variations (first/last occurrence)
-- [ ] Binary search on monotonic conditions (e.g., minimum buffer size or threshold)
-- [ ] Use `qsort()` with overflow-safe custom comparators; write overflow-safe integer math
-- **LeetCode Practice:**
-  - [ ] **704. Binary Search** *(Easy)* — Overflow-safe midpoint (`left + (right - left) / 2`)
-  - [ ] **34. Find First and Last Position of Element in Sorted Array** *(Medium)* — Lower/upper bound binary search
-  - [ ] **69. Sqrt(x)** *(Easy — Top Embedded Pick)* — Integer square root without floating-point hardware
-  - [ ] **875. Koko Eating Bananas** *(Medium)* — Binary search on the answer space (finding minimum thresholds)
-  - [ ] **56. Merge Intervals** *(Medium)* — `qsort()` with custom comparator + memory range merging
-- **AI Practice Prompt:**
-  - *"Give me a C problem to implement an integer square root `uint32_t isqrt(uint32_t x)` using binary search without floating-point operations."*
+### 3. Arbitrary Bit-Stream Packer & Unpacker (`write_bits` / `read_bits`)
+- **Problem:** Pack and unpack variable-bit-width fields (1 to 32 bits) into a contiguous `uint8_t` buffer across byte boundaries.
+- **AI Prompt:** *"Give me a C problem to implement `write_bits` and `read_bits` that pack/unpack arbitrary bit widths across byte boundaries in a `uint8_t` buffer."*
 
-### 9. Finite State Machines (FSMs) & Hardware Debouncing
-- [ ] Design clean event-driven state machines using `enum` + `switch` or function pointer tables
-- [ ] Implement multi-channel GPIO button debouncing using bitwise vertical counters
-- **LeetCode Practice:**
-  - [ ] **65. Valid Number** *(Hard)* — Pure Finite State Machine (FSM) design
-- **AI Practice Prompt:**
-  - *"Give me a C problem to implement a UART frame parser state machine (SYNC -> LENGTH -> PAYLOAD -> CRC) that handles corrupted bytes and resets cleanly."*
+### 4. Aligned Memory Allocator (`aligned_malloc` / `aligned_free`) & Fixed Block Pool
+- **Problem:** Implement `aligned_malloc(size, alignment)` / `aligned_free(ptr)` for DMA/cache-line alignment using `uintptr_t` bitmasking, OR a fixed-size static block pool (`pool_init`, `pool_alloc`, `pool_free`).
+- **AI Prompt:** *"Give me a C problem to implement `aligned_malloc` and `aligned_free` for power-of-2 alignments on top of `malloc`, and quiz me on pointer math."*
+
+### 5. Overlap-Safe `memmove` & Lock-Free SPSC Ring Buffer
+- **Problem:** Implement `void* my_memmove(void *dest, const void *src, size_t n)` handling overlapping memory, and design a lock-free SPSC ring buffer shared between a UART ISR and main loop.
+- **AI Prompt:** *"Give me a C problem to implement `my_memmove` from scratch and explain all pointer overlap edge cases."*
+
+### 6. Stateful UART Packet Parser (FSM)
+- **Problem:** Parse a byte-by-byte stream (`[SYNC][TYPE][LEN][PAYLOAD...][CRC]`) using an `enum` + `switch` state machine while safely rejecting corrupted `LEN` values.
+- **AI Prompt:** *"Give me a C problem to write a byte-by-byte UART packet parser state machine that handles corrupted headers and buffer limits safely."*
 
 ---
 
-## Priority 3: Advanced Topics (If Time Permits)
-*Cover after Priorities 1 and 2 are solid to handle harder follow-up questions.*
+# Part 3: Focused LeetCode Practice Bank (16 High-Yield Problems)
+*Do only these 16 problems in C. Avoid recursion (use an explicit stack or queue) and narrate stack vs. heap usage.*
 
-- [ ] **Array-Based Min/Max Heaps:** Flat static array implementation for software timer schedulers or Dijkstra's
-  - *LeetCode:* **703. Kth Largest Element in a Stream** *(Easy)*, **621. Task Scheduler** *(Medium)*
-  - *AI Prompt:* *"Give me a C problem to implement a software timer scheduler using a static array-based min-heap."*
-- [ ] **Space-Optimized Dynamic Programming:** Static 1D rolling arrays to reduce $O(N^2)$ RAM to $O(N)$
-  - *LeetCode:* **70. Climbing Stairs** *(Easy)*, **322. Coin Change** *(Medium)*
-  - *AI Prompt:* *"Give me a C problem to solve Coin Change (minimum coins) using a static 1D array without dynamic allocation."*
-- [ ] **Static Hash Tables:** Fixed-size open-addressing hash map with linear probing
-  - *LeetCode:* **1. Two Sum** *(Easy)*, **217. Contains Duplicate** *(Easy)* — Implement using a static open-addressing table in C
-  - *AI Prompt:* *"Give me a C problem to implement a fixed-size hash table with linear probing to detect duplicate 32-bit CAN bus IDs."*
-- [ ] **Trees & Tries:** Iterative BST validation/traversal and static-pool Tries for prefix routing
-  - *LeetCode:* **98. Validate Binary Search Tree** *(Medium — solve iteratively)*, **208. Implement Trie** *(Medium — use static node pool)*
-  - *AI Prompt:* *"Give me a C problem to validate a Binary Search Tree iteratively without recursion."*
+### Bit Manipulation & Byte Packing
+- [ ] **190. Reverse Bits** *(Easy)* — Bit shifting, masking, and MSB-to-LSB mapping
+- [ ] **191. Number of 1 Bits** *(Easy)* — Brian Kernighan’s trick (`n &= (n - 1)`)
+- [ ] **393. UTF-8 Validation** *(Medium — Top Embedded Pick)* — Variable-length byte packet bitmasking
+
+### 2D Grids, Trees & Graphs (Iterative BFS / DFS)
+- [ ] **733. Flood Fill** *(Easy — Exact match to video)* — Iterative BFS with a queue
+- [ ] **200. Number of Islands** *(Medium — Top Google Pick)* — Iterative BFS/DFS with in-place marking
+- [ ] **1091. Shortest Path in Binary Matrix** *(Medium)* — Unweighted grid BFS with a custom C queue
+- [ ] **102. Binary Tree Level Order Traversal** *(Medium)* — Iterative BFS queue on trees
+- [ ] **98. Validate Binary Search Tree** *(Medium)* — Iterative DFS using an explicit pointer stack
+- [ ] **207. Course Schedule** *(Medium — Top Graph Pick)* — Graph adjacency list + Kahn's topological sort
+
+### Circular Buffers & Queues
+- [ ] **622. Design Circular Queue** *(Medium — Must-Do)* — Core embedded ring buffer implementation
+- [ ] **346. Moving Average from Data Stream** *(Easy)* — Sensor-filtering ring buffer ($O(1)$ running sum)
+
+### Pointers, Strings, Sliding Window & Binary Search
+- [ ] **206. Reverse Linked List** *(Easy)* — Iterative pointer manipulation
+- [ ] **19. Remove Nth Node From End of List** *(Medium)* — Double pointers (`struct ListNode**`)
+- [ ] **8. String to Integer (atoi)** *(Medium)* — Stream parsing + 32-bit integer overflow defense
+- [ ] **209. Minimum Size Subarray Sum** *(Medium)* — Zero-allocation sliding window ($O(N)$ time / $O(1)$ space)
+- [ ] **34. Find First and Last Position of Element in Sorted Array** *(Medium)* — Overflow-safe binary search bounds
 
 ---
 
-## Interview Execution Checklist (45-Minute Flow)
+# Part 4: Interview Execution Rules (45-Minute Flow)
 
 1. **Clarify (~5 mins):** Ask about max input bounds, signedness, byte/bit alignment, and whether heap allocation is allowed. Confirm with a small example.
-2. **Design (~5–8 mins):** Start with a clean working approach, state **Time** and **Space complexity (Stack vs. Heap)**, and get interviewer buy-in before coding.
-3. **Write (~20–25 mins):** Write complete C code (no pseudocode). Isolate bit/index math into small helper functions (`get_bit`, `set_bit`). Narrate your logic out loud.
+2. **Design (~5–8 mins):** Propose a clean working solution, state **Time** and **Space complexity (Call Stack vs. Heap/Static RAM)**, and get interviewer buy-in before coding.
+3. **Write (~20–25 mins):** Write complete C code (no pseudocode). Isolate bit/index math into small helper functions (`get_bit`, `set_bit`). Speak out loud as you type.
 4. **Test (~5–7 mins):** Dry-run line by line with normal and edge cases (null pointers, 0-length, integer overflow, byte boundaries, full buffers).
 
-> **Practice Rule:** Always code in a plain text editor without autocomplete or compiler hints, aiming for **2 medium problems in 45 minutes**.
+> **Daily Drill Rule:** Practice in a **plain text document** (no autocomplete or compiler) aiming for **2 problems in 45 minutes**.
