@@ -4,6 +4,23 @@
 **Language:** C (`stdint.h`, `stdbool.h`, `stddef.h`, `limits.h`)  
 **Profile:** Senior Embedded Software Engineer (8 YoE)  
 
+## Evaluation Criteria
+
+- **Problem solving:** Clarify requirements, define assumptions, identify edge cases, and choose an appropriate C solution efficiently.
+- **Code quality:** Produce clean, complete, bug-free C code with clear control flow and small, testable helpers.
+- **Edge-case handling:** Validate null pointers, bounds, lengths, alignment, integer overflow, unsigned conversion, and off-by-one conditions.
+- **Communication:** Explain the design before coding and narrate trade-offs involving embedded constraints.
+- **Complexity:** State time and space complexity explicitly for call stack, heap, static storage, and caller-provided buffers.
+- **Testing:** Dry-run normal, boundary, and failure cases; verify wrap-around, empty/full states, and hardware error conditions.
+
+## High-Yield C Coding Topics
+
+- **Bit Manipulation & Endianness:** Setting/clearing/toggling bit ranges, counting set bits (`__builtin_popcount` vs. Kernighan's algorithm), power-of-two checks, swapping endianness, and packing/unpacking struct fields or protocol frames (like ISO 7816, I2C, or USB work).
+- **Circular (Ring) Buffers & Producer-Consumer Queues:** Implementing fixed-size ring buffers using head/tail indices or pointers, handling full/empty distinction cleanly without modulo bottlenecks, and avoiding integer overflow.
+- **Custom Memory Allocators & Pointer Arithmetic:** Writing a simple slab/pool allocator, aligned `malloc`/`free` wrapper using pointer arithmetic and storing the original pointer offset, or implementing overlap-safe `memmove`.
+- **State Machines & Stream Parsing:** Parsing continuous byte streams (for example, UART frames with start/end delimiters, escape characters, and CRC/checksums) using clean table-driven or `switch`-based state machines.
+- **Classic Array, String & Linked List Patterns:** Sliding window, two pointers, binary search on sorted/rotated arrays, reversing linked lists, and cycle detection—all implemented safely in C without off-by-one bugs or buffer overruns.
+
 ---
 
 # Part 1: High-Probability Core Topics
